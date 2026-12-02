@@ -1042,8 +1042,8 @@ function tsml_import_sanitize_meetings($meetings, $data_source_url = null, $data
         if (empty($meetings[$i]['updated']) || (!$meetings[$i]['updated'] = strtotime($meetings[$i]['updated']))) {
             $meetings[$i]['updated'] = time();
         }
-        $meetings[$i]['post_modified'] = date('Y-m-d H:i:s', $meetings[$i]['updated']);
-        $meetings[$i]['post_modified_gmt'] = get_gmt_from_date($meetings[$i]['post_modified']);
+        $meetings[$i]['post_modified_gmt'] = gmdate('Y-m-d H:i:s', $meetings[$i]['updated']);
+        $meetings[$i]['post_modified'] = get_date_from_gmt($meetings[$i]['post_modified_gmt']);
 
         // author
         if (!empty($meetings[$i]['author']) && array_key_exists($meetings[$i]['author'], $users)) {
