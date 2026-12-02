@@ -57,3 +57,10 @@ This plugin is a local custom fork of Twelve Step Meeting List for AA Canberra u
 - Hardcoded removed settings to Alcoholics Anonymous, kilometres, public contact visibility, Australia/Sydney timezone, TSML UI, and automatic imports on.
 - Inactive imported meetings are filtered out before buffering, so feed-owned inactive records are not imported and existing feed-owned inactive records are removed on the next source sync.
 - Removed the manual CSV import, Example CSV, and Automatic Imports controls from the Import & Export screen.
+
+## Imported Meeting Locations
+
+- Preserve the feed's formatted address and coordinates when both coordinates are finite numbers within latitude/longitude bounds. Missing or invalid coordinate pairs still use the existing geocoding path.
+- Check published address, coordinates, and approximate status before skipping an unchanged feed hash. This repairs locations overwritten by older geocoding results on the next automatic or manual feed refresh, without deleting meetings or clearing caches.
+- Coordinate-only upstream corrections now queue an update. Once the published location matches, subsequent refreshes skip it normally.
+- Run the standalone PHP regression checks with `php tools/tests/import-locations.php`. These exercise the real import functions with in-memory WordPress storage and do not contact live services.
