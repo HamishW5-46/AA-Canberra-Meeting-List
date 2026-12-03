@@ -2,14 +2,7 @@
  * Renders the edit interface for the Meeting block
  */
 import {BlockIcon, InspectorControls, MediaUpload, useBlockProps} from '@wordpress/block-editor';
-import {
-	__experimentalDivider as Divider,
-    Button,
-    ColorPalette,
-    PanelBody,
-    Placeholder,
-    RangeControl,
-} from '@wordpress/components';
+import {__experimentalDivider as Divider, Button, ColorPalette, PanelBody, Placeholder, RangeControl} from '@wordpress/components';
 import {useSelect} from '@wordpress/data';
 import {__} from '@wordpress/i18n';
 
@@ -36,7 +29,7 @@ const Edit = ({attributes, setAttributes}) => {
 		onlineBackgroundImage,
 		textColor
 	} = attributes;
-	const colorPalette = useSelect('core/block-editor').getSettings().colors
+	const colorPalette = useSelect('core/block-editor').getSettings().colors;
 	const blockProps = useBlockProps({
 		style: {
 			'--alert-background': alertBackgroundColor,
@@ -53,8 +46,8 @@ const Edit = ({attributes, setAttributes}) => {
 			'--online-background-image': `url(${onlineBackgroundImage})`,
 			'--text': textColor
 		}
-	})
-	const {serverSideRender: ServerSideRender} = wp
+	});
+	const {serverSideRender: ServerSideRender} = wp;
 	const legendStyles = {
 		fontSize: '11px',
 		fontWeight: '500',
@@ -63,12 +56,12 @@ const Edit = ({attributes, setAttributes}) => {
 		display: 'block',
 		padding: '0',
 		marginBottom: '1.5em'
-	}
+	};
 	const helpStyles = {
 		marginTop: '-.5em',
 		marginBottom: '1.5em',
-		fontSize: '11px',
-	}
+		fontSize: '11px'
+	};
 	return (
 		<div {...useBlockProps()}>
 			<InspectorControls group="styles">

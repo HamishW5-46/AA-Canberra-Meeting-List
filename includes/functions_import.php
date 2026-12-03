@@ -224,6 +224,7 @@ function tsml_import_buffer_next($limit = 25)
         $data_source = array_key_exists($data_source_url, $tsml_data_sources) ? $tsml_data_sources[$data_source_url] : null;
         $data_source_name = $data_source ? $data_source['name'] : '';
         $is_new_meeting = !$meeting_id;
+        $region_id = 0;
 
         // check address
         if (empty($meeting['formatted_address'])) {
@@ -239,8 +240,11 @@ function tsml_import_buffer_next($limit = 25)
             $meeting[$source_field] = isset($meeting[$field]) ? $meeting[$field] : '';
         }
 
-        // geocode address
-        $geocoded = tsml_geocode($meeting['formatted_address']);
+        // Preserve supplied coordinates and address; only geocode incomplete locations.
+        $geocoded = tsml_import_source_location($meeting);
+        if (!$geocoded) {
+            $geocoded = tsml_geocode($meeting['formatted_address']);
+        }
 
         if (array_key_exists('status', $geocoded) && $geocoded['status'] == 'error') {
             $errors[] = '<li value="' . $meeting['row'] . '">' . $geocoded['reason'] . '</li>';
@@ -640,11 +644,17 @@ function tsml_import_get_changed_meetings($feed_meetings, $data_source_url)
             $source_meeting = (array) $source_meeting;
             $found_meeting_ids[] = $source_meeting['id'];
 
-            if (!empty($source_meeting['import_hash']) && $source_meeting['import_hash'] === $feed_meeting['import_hash']) {
+            // Check the published location even when the feed hash is unchanged.
+            // Older imports may have replaced correct source coordinates with a bad geocode.
+            $location_changes = tsml_import_location_changes($source_meeting, $feed_meeting);
+            if (empty($location_changes) && !empty($source_meeting['import_hash']) && $source_meeting['import_hash'] === $feed_meeting['import_hash']) {
                 continue;
             }
 
-            $changed_fields = tsml_compare_meetings($source_meeting, $feed_meeting, true, true);
+            $changed_fields = array_unique(array_merge(
+                (array) tsml_compare_meetings($source_meeting, $feed_meeting, true, true),
+                $location_changes
+            ));
 
             if (!empty($changed_fields)) {
                 $feed_meeting['last_import'] = current_time('timestamp');
@@ -684,6 +694,68 @@ function tsml_import_get_changed_meetings($feed_meetings, $data_source_url)
     }
 
     return $change_log;
+}
+
+/**
+ * Return a usable source location, or null when geocoding is needed.
+ *
+ * @param array $meeting
+ * @return array|null
+ */
+function tsml_import_source_location($meeting)
+{
+    if (empty($meeting['formatted_address']) || !is_string($meeting['formatted_address']) || trim($meeting['formatted_address']) === '') {
+        return null;
+    }
+
+    foreach (['latitude' => 90, 'longitude' => 180] as $field => $limit) {
+        if (!isset($meeting[$field]) || !is_numeric($meeting[$field])) {
+            return null;
+        }
+        $coordinate = (float) $meeting[$field];
+        if (!is_finite($coordinate) || abs($coordinate) > $limit) {
+            return null;
+        }
+    }
+
+    $approximate = isset($meeting['approximate']) ? strtolower(trim((string) $meeting['approximate'])) : '';
+    return [
+        'formatted_address' => trim($meeting['formatted_address']),
+        'latitude' => (float) $meeting['latitude'],
+        'longitude' => (float) $meeting['longitude'],
+        'approximate' => in_array($approximate, ['yes', 'true', '1', 'on'], true) ? 'yes' : 'no',
+    ];
+}
+
+/**
+ * Compare the published location with authoritative source location fields.
+ * Address-only feeds still use their saved source address for change detection.
+ *
+ * @param array $local_meeting
+ * @param array $feed_meeting
+ * @return array Changed field labels for the import log.
+ */
+function tsml_import_location_changes($local_meeting, $feed_meeting)
+{
+    $location = tsml_import_source_location($feed_meeting);
+    if (!$location) {
+        return [];
+    }
+
+    $changes = [];
+    if (!isset($local_meeting['formatted_address']) || trim($local_meeting['formatted_address']) !== $location['formatted_address']) {
+        $changes[] = __('Address', '12-step-meeting-list');
+    }
+    foreach (['latitude' => __('Latitude', '12-step-meeting-list'), 'longitude' => __('Longitude', '12-step-meeting-list')] as $field => $label) {
+        // Ignore negligible serialization differences, but detect missing or invalid values.
+        if (!isset($local_meeting[$field]) || !is_numeric($local_meeting[$field]) || !is_finite((float) $local_meeting[$field]) || abs((float) $local_meeting[$field] - $location[$field]) > 0.0000001) {
+            $changes[] = $label;
+        }
+    }
+    if (!isset($local_meeting['approximate']) || $local_meeting['approximate'] !== $location['approximate']) {
+        $changes[] = __('Approximate', '12-step-meeting-list');
+    }
+    return $changes;
 }
 
 /**

@@ -49,27 +49,27 @@ jQuery(function ($) {
 		runImport();
 	}
 
-    // import log page
+	// import log page
 	const $filter = $('#filter_type');
-    if ($filter.length) {
-        $filter.on('change',() => {
-            const type = $filter.val();
-            const url = new URL(window.location);
+	if ($filter.length) {
+		$filter.on('change', () => {
+			const type = $filter.val();
+			const url = new URL(window.location);
 			if (type) {
 				url.searchParams.set('filter_type', $filter.val());
 			} else if (url.searchParams.has('filter_type')) {
 				url.searchParams.delete('filter_type');
 			}
 			window.location = url.toString();
-        });
-    }
+		});
+	}
 
 	//delete data source or email contact
 	$('table form span').click(function () {
 		const feedName = $(this).parents('[data-source]').find('[data-source-name]').text().trim();
-        if (confirm(`Remove the ${feedName} feed?`)) {
-            $(this).parent().submit();
-        }
+		if (confirm(`Remove the ${feedName} feed?`)) {
+			$(this).parent().submit();
+		}
 	});
 
 	//meeting add / edit page
@@ -78,110 +78,110 @@ jQuery(function ($) {
 		//make sure geocoding is finished (basic form validation)
 		var form_valid = true;
 
-        var $form = $('form#post');
-        $form.errorMsg = $('.tsml-form-errors');
-        var $fields = {
-            day:               $form.find('select#day'),
-            time:              $form.find('input#time'),
-            end_time:          $form.find('input#end_time'),
-            types:             $form.find('input[name="types[]"]'),
-            conference_url:    $form.find('input#conference_url'),
-            conference_phone:  $form.find('input#conference_phone'),
-            in_person:         $form.find('input[name=in_person]'),
-            location:          $form.find('input#location'),
-            location_notes:    $form.find('textarea[name=location_notes]'),
-            formatted_address: $form.find('input#formatted_address'),
-            approximate:       $form.find('input#approximate'),
-            latitude:          $form.find('input[name=latitude]'),
-            longitude:         $form.find('input[name=longitude]'),
-            timezone:          $form.find('select[name=timezone]'),
-			group:             $form.find('input#group'),
-			group_notes:       $form.find('textarea[name=group_notes]'),
-			group_status:      $form.find('input[name="group_status"]'),
-            region:            $form.find('select[name=region]'),
-            district:          $form.find('select[name=district]'),
-            website:           $form.find('input[name=website]'),
-            email:             $form.find('input[name=email]'),
-            phone:             $form.find('input[name=phone]'),
-            contact_1_name:    $form.find('input[name=contact_1_name]'),
-            contact_1_email:   $form.find('input[name=contact_1_email]'),
-            contact_1_phone:   $form.find('input[name=contact_1_phone]'),
-            contact_2_name:    $form.find('input[name=contact_2_name]'),
-            contact_2_email:   $form.find('input[name=contact_2_email]'),
-            contact_2_phone:   $form.find('input[name=contact_2_phone]'),
-            contact_3_name:    $form.find('input[name=contact_3_name]'),
-            contact_3_email:   $form.find('input[name=contact_3_email]'),
-            contact_3_phone:   $form.find('input[name=contact_3_phone]'),
-            mailing_address:   $form.find('input[name=mailing_address]'),
-            venmo:             $form.find('input[name=venmo]'),
-            square:            $form.find('input[name=square]'),
-            paypal:            $form.find('input[name=paypal]'),
-            homegroup_online:  $form.find('input[name=homegroup_online]'),
-            last_contact:      $form.find('input[name=last_contact]'),
-        };
+		var $form = $('form#post');
+		$form.errorMsg = $('.tsml-form-errors');
+		var $fields = {
+			day: $form.find('select#day'),
+			time: $form.find('input#time'),
+			end_time: $form.find('input#end_time'),
+			types: $form.find('input[name="types[]"]'),
+			conference_url: $form.find('input#conference_url'),
+			conference_phone: $form.find('input#conference_phone'),
+			in_person: $form.find('input[name=in_person]'),
+			location: $form.find('input#location'),
+			location_notes: $form.find('textarea[name=location_notes]'),
+			formatted_address: $form.find('input#formatted_address'),
+			approximate: $form.find('input#approximate'),
+			latitude: $form.find('input[name=latitude]'),
+			longitude: $form.find('input[name=longitude]'),
+			timezone: $form.find('select[name=timezone]'),
+			group: $form.find('input#group'),
+			group_notes: $form.find('textarea[name=group_notes]'),
+			group_status: $form.find('input[name="group_status"]'),
+			region: $form.find('select[name=region]'),
+			district: $form.find('select[name=district]'),
+			website: $form.find('input[name=website]'),
+			email: $form.find('input[name=email]'),
+			phone: $form.find('input[name=phone]'),
+			contact_1_name: $form.find('input[name=contact_1_name]'),
+			contact_1_email: $form.find('input[name=contact_1_email]'),
+			contact_1_phone: $form.find('input[name=contact_1_phone]'),
+			contact_2_name: $form.find('input[name=contact_2_name]'),
+			contact_2_email: $form.find('input[name=contact_2_email]'),
+			contact_2_phone: $form.find('input[name=contact_2_phone]'),
+			contact_3_name: $form.find('input[name=contact_3_name]'),
+			contact_3_email: $form.find('input[name=contact_3_email]'),
+			contact_3_phone: $form.find('input[name=contact_3_phone]'),
+			mailing_address: $form.find('input[name=mailing_address]'),
+			venmo: $form.find('input[name=venmo]'),
+			square: $form.find('input[name=square]'),
+			paypal: $form.find('input[name=paypal]'),
+			homegroup_online: $form.find('input[name=homegroup_online]'),
+			last_contact: $form.find('input[name=last_contact]')
+		};
 
-        // set a state for $fields 
-        //    state: loading, error, warning
-        //    code:  a code that corresponds with a field <small data-message> attribute
-        $.fn.setState = function(state, code) {
-            const $field = $(this);
-            let errorMsg = null;
-            $field.siblings('[data-message]').removeClass('show');
-            $field.removeClass('error warning');
-            if (-1 === ['warning','loading','error'].indexOf(state)) {
-                state = '';
-            }
-            $field.data('state', state);
-            if ('error' === state || 'warning' === state) {
-                $field.addClass(state);
-                if (code) {
-                    let $error = $field.siblings('[data-message=' + code + ']');
-                    $error.addClass('show');
-                    errorMsg = $error[0] || null;
-                }
-            }
-            $field[0].errorMsg = errorMsg;
-            updateFormState();
-            return this;
-        };
-        // clear state, meaning the field is good
-        $.fn.clearState = function() {
-            return $(this).setState();
-        }
+		// set a state for $fields
+		//    state: loading, error, warning
+		//    code:  a code that corresponds with a field <small data-message> attribute
+		$.fn.setState = function (state, code) {
+			const $field = $(this);
+			let errorMsg = null;
+			$field.siblings('[data-message]').removeClass('show');
+			$field.removeClass('error warning');
+			if (-1 === ['warning', 'loading', 'error'].indexOf(state)) {
+				state = '';
+			}
+			$field.data('state', state);
+			if ('error' === state || 'warning' === state) {
+				$field.addClass(state);
+				if (code) {
+					let $error = $field.siblings('[data-message=' + code + ']');
+					$error.addClass('show');
+					errorMsg = $error[0] || null;
+				}
+			}
+			$field[0].errorMsg = errorMsg;
+			updateFormState();
+			return this;
+		};
+		// clear state, meaning the field is good
+		$.fn.clearState = function () {
+			return $(this).setState();
+		};
 
-        // after field states update, toggle publish button
-        function updateFormState() {
-            const pendingFields = [];
-            const errorFields = [];
-            
-            Object.values($fields).forEach($field => {
-                const state = $field.data('state');
-                const el = $field[0];
-                if ('loading' === state) {
-                    pendingFields.push(el)
-                }
-                if ('error' === state && el.errorMsg) {
-                    errorFields.push(el);
-                }
-            });
-            form_valid = !pendingFields.length && !errorFields.length;
-            $('#publish').toggleClass('disabled', !form_valid);
-            
-            // update form error message
-            $form.errorMsg.toggle(!!errorFields.length);
-            if (errorFields.length) {
-                const $ul = $form.errorMsg.find('ul');
-                $ul.html('');
-                errorFields.forEach(errorField => {
-                    if (errorField.errorMsg?.innerText) {
-                        const $li = $(`<li>
+		// after field states update, toggle publish button
+		function updateFormState() {
+			const pendingFields = [];
+			const errorFields = [];
+
+			Object.values($fields).forEach(($field) => {
+				const state = $field.data('state');
+				const el = $field[0];
+				if ('loading' === state) {
+					pendingFields.push(el);
+				}
+				if ('error' === state && el.errorMsg) {
+					errorFields.push(el);
+				}
+			});
+			form_valid = !pendingFields.length && !errorFields.length;
+			$('#publish').toggleClass('disabled', !form_valid);
+
+			// update form error message
+			$form.errorMsg.toggle(!!errorFields.length);
+			if (errorFields.length) {
+				const $ul = $form.errorMsg.find('ul');
+				$ul.html('');
+				errorFields.forEach((errorField) => {
+					if (errorField.errorMsg?.innerText) {
+						const $li = $(`<li>
                             <a href="#${errorField.id}">${errorField.errorMsg.innerText}</a>
                         </li>`);
-                        $ul.append($li);                  
-                    }
-                })            
-            }
-        }
+						$ul.append($li);
+					}
+				});
+			}
+		}
 
 		// Hide all errors/warnings
 		function resetClasses() {
@@ -249,11 +249,8 @@ jQuery(function ($) {
 		});
 
 		//types checkboxes: ensure not both open and closed
-        $fields.types.on('change', function () {
-			if (
-				$fields.types.filter('[value="C"]').prop('checked') &&
-				$fields.types.filter('[value="O"]').prop('checked')
-			) {
+		$fields.types.on('change', function () {
+			if ($fields.types.filter('[value="C"]').prop('checked') && $fields.types.filter('[value="O"]').prop('checked')) {
 				if ($(this).val() == 'C') {
 					$fields.types.filter('[value="O"]').prop('checked', false);
 				} else {
@@ -338,13 +335,13 @@ jQuery(function ($) {
 				if (!val.length) {
 					createMap(false);
 					$fields.formatted_address.val(''); //clear any spaces
-                    if ($fields.in_person.filter('[value="yes"]').prop('checked')) {
-                        // inperson gets error 1, specific address
-                        $fields.formatted_address.setState('error', 1);
-                    } else {
-                        // online gets error 3, general / approximate address
-                        $fields.formatted_address.setState('error', 3);
-                    }
+					if ($fields.in_person.filter('[value="yes"]').prop('checked')) {
+						// inperson gets error 1, specific address
+						$fields.formatted_address.setState('error', 1);
+					} else {
+						// online gets error 3, general / approximate address
+						$fields.formatted_address.setState('error', 3);
+					}
 					return;
 				}
 
@@ -359,9 +356,9 @@ jQuery(function ($) {
 						console.log('Geocoded: ', geocoded);
 						//check status first, eg REQUEST_DENIED, ZERO_RESULTS
 						if (geocoded.status == 'error') {
-                            $fields.formatted_address.setState('error', 2);
-                            return;
-                        }
+							$fields.formatted_address.setState('error', 2);
+							return;
+						}
 
 						//set lat + lng
 						$fields.latitude.val(geocoded.latitude);
@@ -416,7 +413,7 @@ jQuery(function ($) {
 								if ($('input[name=in_person]:checked').val() == 'yes' && $fields.approximate.val() == 'yes') {
 									$fields.formatted_address.setState('error', 1);
 								} else if ($('input[name=in_person]:checked').val() == 'no' && $fields.approximate.val() == 'no' && meeting_is_online) {
-                                    $fields.formatted_address.setState('warning', 4);
+									$fields.formatted_address.setState('warning', 4);
 								} else {
 									//field is good
 									$fields.formatted_address.clearState();
@@ -449,7 +446,7 @@ jQuery(function ($) {
 		});
 
 		// Conference URL validation
-		$fields.conference_url.validate = function() {
+		$fields.conference_url.validate = function () {
 			$fields.conference_url.clearState();
 			var conferenceUrl = decodeURI($fields.conference_url.val());
 			// if is zoom...
@@ -458,7 +455,7 @@ jQuery(function ($) {
 				// but doesn't include meeting number, error
 				let zoomFormat1 = conferenceUrl.match(/^(https?:\/\/)*([a-z0-9]+\.)*zoom\.us\/j\/(\d{8,20})(.*)$/i);
 				// format 2: https://us02web.zoom.us/meeting/register/abcdef123456_ABCDEF1234r#/registration
-				let zoomFormat2 = conferenceUrl.match(/^(https?:\/\/)*([a-z0-9]+\.)*zoom\.us\/meeting\/register\/[a-z0-9\_]{10,}.*/i)
+				let zoomFormat2 = conferenceUrl.match(/^(https?:\/\/)*([a-z0-9]+\.)*zoom\.us\/meeting\/register\/[a-z0-9\_]{10,}.*/i);
 				if (zoomFormat1 || zoomFormat2) {
 					// trim subdomains, which may indicate owning organizations
 					let newConferenceUrl = conferenceUrl.replace(/^(https?:\/\/)*([a-z0-9]+\.)*zoom\.us/, 'https://zoom.us');
@@ -484,36 +481,36 @@ jQuery(function ($) {
 			$fields.formatted_address.trigger('change');
 		});
 
-        // validate paypal name
-        $fields.paypal.validate = function() {
-            var value = $fields.paypal.val().trim();
-            // must be letters and numbers, under 20 characters
-            // reference: https://www.paypal.com/us/cshelp/article/what-is-paypalme-help432
-            if (value && !value.match(/^[a-z0-9]{1,20}$/i)) {
-                $fields.paypal.setState('error', 1);
-            } else {
-                $fields.paypal.clearState();
-            }
-        }
-        $fields.paypal.on('change', $fields.paypal.validate);
-        $fields.paypal.validate();
+		// validate paypal name
+		$fields.paypal.validate = function () {
+			var value = $fields.paypal.val().trim();
+			// must be letters and numbers, under 20 characters
+			// reference: https://www.paypal.com/us/cshelp/article/what-is-paypalme-help432
+			if (value && !value.match(/^[a-z0-9]{1,20}$/i)) {
+				$fields.paypal.setState('error', 1);
+			} else {
+				$fields.paypal.clearState();
+			}
+		};
+		$fields.paypal.on('change', $fields.paypal.validate);
+		$fields.paypal.validate();
 
-        // validate homegroup_online name
-        $fields.homegroup_online.validate = function() {
-            var value = $fields.homegroup_online.val().trim();
-            // must be letters and numbers
-            if (value && !value.match(/^[a-zA-Z0-9_-]*$/i)) {
-                $fields.homegroup_online.setState('error', 1);
-            } else {
-                $fields.homegroup_online.clearState();
-            }
-        }
-        $fields.homegroup_online.on('change', $fields.homegroup_online.validate);
-        $fields.homegroup_online.validate();
+		// validate homegroup_online name
+		$fields.homegroup_online.validate = function () {
+			var value = $fields.homegroup_online.val().trim();
+			// must be letters and numbers
+			if (value && !value.match(/^[a-zA-Z0-9_-]*$/i)) {
+				$fields.homegroup_online.setState('error', 1);
+			} else {
+				$fields.homegroup_online.clearState();
+			}
+		};
+		$fields.homegroup_online.on('change', $fields.homegroup_online.validate);
+		$fields.homegroup_online.validate();
 
 		//after first save, check address on load
-        if (!$('#auto_draft').val()) {
-		    $fields.formatted_address.trigger('change');
-        }
+		if (!$('#auto_draft').val()) {
+			$fields.formatted_address.trigger('change');
+		}
 	}
 });

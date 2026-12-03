@@ -27,29 +27,22 @@ const assetConfig = {
 	name: 'assets',
 	mode: 'production',
 	entry: {
-		'js/admin.min': [
-			'./node_modules/timepicker/jquery.timepicker.min.js',
-			'./assets/src/maps.js',
-			'./assets/src/admin.js',
-		],
+		'js/admin.min': ['./node_modules/timepicker/jquery.timepicker.min.js', './assets/src/maps.js', './assets/src/admin.js'],
 		'js/public.min': [
 			'./node_modules/mark.js/dist/jquery.mark.js',
 			'./assets/js/bootstrap.dropdown.js',
 			'./assets/src/maps.js',
-			'./assets/src/public.js',
+			'./assets/src/public.js'
 		],
-		'css/admin.min': [
-			'./node_modules/timepicker/jquery.timepicker.min.css',
-			'./assets/src/admin.scss',
-		],
-		'css/public.min': ['./assets/src/public.scss'],
+		'css/admin.min': ['./node_modules/timepicker/jquery.timepicker.min.css', './assets/src/admin.scss'],
+		'css/public.min': ['./assets/src/public.scss']
 	},
 	output: {
 		path: path.resolve(__dirname, 'assets'),
-		filename: '[name].js',
+		filename: '[name].js'
 	},
 	externals: {
-		jquery: 'jQuery',
+		jquery: 'jQuery'
 	},
 	module: {
 		rules: [
@@ -65,34 +58,28 @@ const assetConfig = {
 							sassOptions: {
 								style: 'compressed',
 								// bootstrap-sass (v3) uses deprecated Sass features; can be removed if we upgrade to Bootstrap 5
-								silenceDeprecations: [
-									'import',
-									'global-builtin',
-									'color-functions',
-									'slash-div',
-									'if-function',
-								],
-							},
-						},
-					},
-				],
+								silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'slash-div', 'if-function']
+							}
+						}
+					}
+				]
 			},
 			{
 				test: /\.css$/,
-				use: [MiniCssExtractPlugin.loader, {loader: 'css-loader', options: {url: false}}],
-			},
-		],
+				use: [MiniCssExtractPlugin.loader, {loader: 'css-loader', options: {url: false}}]
+			}
+		]
 	},
 	plugins: [
 		new MiniCssExtractPlugin({
-			filename: '[name].css',
+			filename: '[name].css'
 		}),
-		new RemoveEmptyJsPlugin(),
+		new RemoveEmptyJsPlugin()
 	],
 	optimization: {
-		minimizer: [new TerserPlugin({extractComments: false}), new CssMinimizerPlugin()],
+		minimizer: [new TerserPlugin({extractComments: false}), new CssMinimizerPlugin()]
 	},
-	devtool: false,
+	devtool: false
 };
 
 // wp-scripts config for blocks
@@ -101,21 +88,21 @@ const blocksConfig = {
 	...defaultConfig,
 	name: 'blocks',
 	entry: {
-		'blocks/meetings': './assets/src/blocks/meetings.js',
+		'blocks/meetings': './assets/src/blocks/meetings.js'
 	},
 	output: {
 		...defaultConfig.output,
-		path: path.resolve(__dirname, 'assets/build'),
+		path: path.resolve(__dirname, 'assets/build')
 	},
 	plugins: [
 		...defaultConfig.plugins.filter((p) => p.constructor.name !== 'CopyPlugin'),
 		new CopyPlugin({
 			patterns: [
 				{from: '**/block.json', context: 'assets/src', noErrorOnMissing: true},
-				{from: '**/*.php', context: 'assets/src', noErrorOnMissing: true},
-			],
-		}),
-	],
+				{from: '**/*.php', context: 'assets/src', noErrorOnMissing: true}
+			]
+		})
+	]
 };
 
 module.exports = [assetConfig, blocksConfig];
