@@ -8,29 +8,175 @@ add_shortcode('tsml_region_count', 'tsml_count_regions');
 
 // function for shortcode: get a table of the next $count meetings
 // used here and in widgets.php
+// Function for shortcode: get the next meetings.
 function tsml_next_meetings($arguments)
 {
     global $tsml_meeting_attendance_options;
-    $arguments = shortcode_atts(['count' => 5, 'message' => ''], $arguments, 'tsml_next_meetings');
-    $meetings = tsml_get_meetings([
-        'day' => intval(current_time('w')),
-        'time' => 'upcoming',
-        'attendance_option' => 'active',
-    ]);
+
+    tsml_assets();
+
+    $arguments = shortcode_atts(
+        [
+            'count' => 5,
+            'message' => '',
+            'region' => '',
+            'layout' => 'table',
+        ],
+        $arguments,
+        'tsml_next_meetings'
+    );
+
+    $count = max(1, absint($arguments['count']));
+    $region = sanitize_title($arguments['region']);
+    $layout = sanitize_title($arguments['layout']);
+
+    if (!in_array($layout, ['table', 'compact'], true)) {
+        $layout = 'table';
+    }
+
+    /*
+     * Work through the next seven days until we have enough meetings.
+     *
+     * For today, only include meetings that are still upcoming.
+     * For future days, include all active meetings on that weekday.
+     */
+    $meetings = [];
+    $current_day = (int) current_time('w');
+
+    for ($offset = 0; $offset < 7 && count($meetings) < $count; $offset++) {
+        $day = ($current_day + $offset) % 7;
+
+        $filters = [
+            'day' => $day,
+            'attendance_option' => 'active',
+        ];
+
+        if ($region !== '') {
+            $filters['region'] = $region;
+        }
+
+        if ($offset === 0) {
+            $filters['time'] = 'upcoming';
+        }
+
+        $day_meetings = tsml_get_meetings($filters);
+
+        foreach ($day_meetings as $meeting) {
+            // Keep track of how far into the future this meeting occurs.
+            $meeting['_day_offset'] = $offset;
+            $meetings[] = $meeting;
+
+            if (count($meetings) >= $count) {
+                break;
+            }
+        }
+    }
+
     if (!count($meetings) && empty($arguments['message'])) {
         return false;
     }
+
     if (!count($meetings) && !empty($arguments['message'])) {
-        return '<div class="tsml-no-upcoming-meetings">' . sanitize_text_field($arguments['message']) . '</div>';
+        return '<div class="tsml-no-upcoming-meetings">'
+            . esc_html($arguments['message'])
+            . '</div>';
     }
 
-    $meetings = array_slice($meetings, 0, $arguments['count']);
+    if ($layout === 'compact') {
+        $output = '<div class="tsml-next-meetings-compact">';
+
+        $current_day_offset = null;
+
+        foreach ($meetings as $meeting) {
+            $day_offset = isset($meeting['_day_offset'])
+                ? (int) $meeting['_day_offset']
+                : 0;
+
+            /*
+             * Output a day heading whenever we cross into another day.
+             */
+            if ($day_offset !== $current_day_offset) {
+                $current_day_offset = $day_offset;
+
+                $timestamp = current_datetime()
+                    ->modify('+' . $day_offset . ' days')
+                    ->getTimestamp();
+
+                if ($day_offset === 0) {
+                    $day_label = __('Today', '12-step-meeting-list');
+                } elseif ($day_offset === 1) {
+                    $day_label = __('Tomorrow', '12-step-meeting-list');
+                } else {
+                    $day_label = wp_date('l', $timestamp);
+                }
+
+                $output .= '<div class="tsml-next-meetings-day">'
+                    . esc_html($day_label)
+                    . '</div>';
+            }
+
+            $attendance_option = $meeting['attendance_option'] ?? 'in_person';
+
+            /*
+             * In-person meetings use their location name.
+             * Online-only meetings simply display "Online".
+             */
+            if ($attendance_option === 'online') {
+                $location = __('Online', '12-step-meeting-list');
+            } elseif (!empty($meeting['location'])) {
+                $location = $meeting['location'];
+            } else {
+                $location = '';
+            }
+
+            $output .= '<article class="tsml-next-meeting attendance-'
+                . esc_attr($attendance_option)
+                . '">';
+
+            $output .= '<time class="tsml-next-meeting-time">'
+                . esc_html(tsml_format_time($meeting['time']))
+                . '</time>';
+
+            $output .= '<div class="tsml-next-meeting-details">';
+
+            $output .= '<a class="tsml-next-meeting-name" href="'
+                . esc_url($meeting['url'])
+                . '">'
+                . esc_html($meeting['name'])
+                . '</a>';
+
+            if ($location !== '') {
+                $output .= '<div class="tsml-next-meeting-location">'
+                    . esc_html($location)
+                    . '</div>';
+            }
+
+            $output .= '</div>';
+            $output .= '</article>';
+        }
+
+        $output .= '<div class="tsml-next-meetings-footer">
+            <a href="' . esc_url(home_url('/meetings/')) . '">'
+            . esc_html__('Find more meetings', '12-step-meeting-list')
+            . ' <span aria-hidden="true">&rarr;</span></a>
+        </div>';
+
+        $output .= '</div>';
+
+        return $output;
+    }
+
     $rows = '';
+
     foreach ($meetings as $meeting) {
-        $meeting_types = $classes = '';
+        $meeting_types = '';
+        $classes = '';
+
         if (!empty($meeting['types'])) {
             $classes = tsml_to_css_classes($meeting['types']);
-            $meeting_types = ' <small><span class="meeting_types">' . tsml_format_types($meeting['types']) . '</span></small>';
+            $meeting_types = ' <small><span class="meeting_types">'
+                . tsml_format_types($meeting['types'])
+                . '</span></small>';
         }
 
         if (!empty($meeting['notes'])) {
@@ -38,53 +184,95 @@ function tsml_next_meetings($arguments)
         }
 
         $meeting_location = '';
+
         if (!empty($meeting['location'])) {
             $meeting_location = $meeting['location'];
         }
 
-        if ($meeting['attendance_option'] == 'online' || $meeting['attendance_option'] == 'inactive') {
-            $meeting_location = !empty($meeting['group']) ? $meeting['group'] : '';
+        if (
+            $meeting['attendance_option'] === 'online'
+            || $meeting['attendance_option'] === 'inactive'
+        ) {
+            $meeting_location = !empty($meeting['group'])
+                ? $meeting['group']
+                : '';
         }
 
-        $region = '';
+        $region_name = '';
+
         if (!empty($meeting['sub_region'])) {
-            $region = $meeting['sub_region'];
+            $region_name = $meeting['sub_region'];
         } elseif (!empty($meeting['region'])) {
-            $region = $meeting['region'];
+            $region_name = $meeting['region'];
         }
 
-        $rows .= '<tr class="meeting ' . $classes . ' attendance-' . $meeting['attendance_option'] . '">
-				<td class="time">' . tsml_format_time($meeting['time']) . '</td>
-				<td class="name"><a href="' . $meeting['url'] . '">' . @$meeting['name'] . '</a>' . $meeting_types . '</td>
-				<td class="location">
-					<div class="location-name">' . $meeting_location . '</div>
-					<div class="attendance-option attendance-' . $meeting['attendance_option'] . '"><small>' . ($meeting['attendance_option'] != 'in_person' ? $tsml_meeting_attendance_options[$meeting['attendance_option']] : '') . '</small></div>
-				</td>
-				<td class="region">' . $region . '</td>
-			</tr>';
+        $rows .= '<tr class="meeting '
+            . esc_attr(trim($classes))
+            . ' attendance-'
+            . esc_attr($meeting['attendance_option'])
+            . '">
+                <td class="time">'
+            . esc_html(tsml_format_time($meeting['time']))
+            . '</td>
+                <td class="name"><a href="'
+            . esc_url($meeting['url'])
+            . '">'
+            . esc_html($meeting['name'])
+            . '</a>'
+            . $meeting_types
+            . '</td>
+                <td class="location">
+                    <div class="location-name">'
+            . esc_html($meeting_location)
+            . '</div>
+                    <div class="attendance-option attendance-'
+            . esc_attr($meeting['attendance_option'])
+            . '"><small>'
+            . (
+                $meeting['attendance_option'] !== 'in_person'
+                ? esc_html($tsml_meeting_attendance_options[$meeting['attendance_option']] ?? '')
+                : ''
+            )
+            . '</small></div>
+                </td>
+                <td class="region">'
+            . esc_html($region_name)
+            . '</td>
+            </tr>';
     }
-    return '
-	<style>
-		table.tsml_next_meetings div.attendance-hybrid small,
-		table.tsml_next_meetings div.attendance-online small {
-			color: green;
-		}
 
-		table.tsml_next_meetings div.attendance-inactive small {
-			color: #d40047;
-		}
-	</style>
-	<table class="tsml_next_meetings table table-striped">
-		<thead>
-			<tr>
-				<th class="time">' . __('Time', '12-step-meeting-list') . '</th>
-				<th class="name">' . __('Meeting', '12-step-meeting-list') . '</th>
-				<th class="location">' . __('Location', '12-step-meeting-list') . '</th>
-				<th class="region">' . __('Region', '12-step-meeting-list') . '</th>
-			</tr>
-		</thead>
-		<tbody>' . $rows . '</tbody>
-	</table>';
+    return '
+    <style>
+        table.tsml_next_meetings div.attendance-hybrid small,
+        table.tsml_next_meetings div.attendance-online small {
+            color: green;
+        }
+
+        table.tsml_next_meetings div.attendance-inactive small {
+            color: #d40047;
+        }
+    </style>
+    <table class="tsml_next_meetings table table-striped">
+        <thead>
+            <tr>
+                <th class="time">'
+        . __('Time', '12-step-meeting-list')
+        . '</th>
+                <th class="name">'
+        . __('Meeting', '12-step-meeting-list')
+        . '</th>
+                <th class="location">'
+        . __('Location', '12-step-meeting-list')
+        . '</th>
+                <th class="region">'
+        . __('Region', '12-step-meeting-list')
+        . '</th>
+            </tr>
+        </thead>
+        <tbody>'
+        . $rows
+        . '</tbody>
+    </table>';
 }
 add_shortcode('tsml_next_meetings', 'tsml_next_meetings');
 

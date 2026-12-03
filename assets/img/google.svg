@@ -16,7 +16,7 @@
 		<clipPath id="SVGID_2_">
 			<use xlink:href="#SVGID_1_"  overflow="visible"/>
 		</clipPath>
-		
+
 			<linearGradient id="SVGID_3_" gradientUnits="userSpaceOnUse" x1="-205.3271" y1="224.0498" x2="-205.3271" y2="213.791" gradientTransform="matrix(2.8125 0 0 -2.8125 594.9707 636.666)">
 			<stop  offset="0" style="stop-color:#257CB0"/>
 			<stop  offset="0.2863" style="stop-color:#4A93B5"/>
@@ -34,12 +34,12 @@
 		<clipPath id="SVGID_5_">
 			<use xlink:href="#SVGID_4_"  overflow="visible"/>
 		</clipPath>
-		
+
 			<linearGradient id="SVGID_6_" gradientUnits="userSpaceOnUse" x1="-207.9141" y1="221.5039" x2="-201.3511" y2="221.5039" gradientTransform="matrix(2.8125 0 0 -2.8125 594.9707 636.666)">
 			<stop  offset="0" style="stop-color:#52C1AD"/>
 			<stop  offset="1" style="stop-color:#DEE89A"/>
 		</linearGradient>
-		<polygon clip-path="url(#SVGID_5_)" fill="url(#SVGID_6_)" points="28.669,17.08 22.796,13.688 10.211,6.422 10.211,6.527 
+		<polygon clip-path="url(#SVGID_5_)" fill="url(#SVGID_6_)" points="28.669,17.08 22.796,13.688 10.211,6.422 10.211,6.527
 			24.761,20.955 		"/>
 	</g>
 	<g>
@@ -51,7 +51,7 @@
 		<clipPath id="SVGID_8_">
 			<use xlink:href="#SVGID_7_"  overflow="visible"/>
 		</clipPath>
-		
+
 			<linearGradient id="SVGID_9_" gradientUnits="userSpaceOnUse" x1="-204.6323" y1="218.9199" x2="-204.6323" y2="213.7529" gradientTransform="matrix(2.8125 0 0 -2.8125 594.9707 636.666)">
 			<stop  offset="0" style="stop-color:#EC413D"/>
 			<stop  offset="0.1668" style="stop-color:#DA4452"/>
@@ -59,7 +59,7 @@
 			<stop  offset="0.8619" style="stop-color:#954A92"/>
 			<stop  offset="1" style="stop-color:#8A4A9D"/>
 		</linearGradient>
-		<polygon clip-path="url(#SVGID_8_)" fill="url(#SVGID_9_)" points="10.211,35.382 10.211,35.487 22.796,28.221 28.669,24.83 
+		<polygon clip-path="url(#SVGID_8_)" fill="url(#SVGID_9_)" points="10.211,35.382 10.211,35.487 22.796,28.221 28.669,24.83
 			24.761,20.955 		"/>
 	</g>
 	<g>
@@ -71,14 +71,14 @@
 		<clipPath id="SVGID_11_">
 			<use xlink:href="#SVGID_10_"  overflow="visible"/>
 		</clipPath>
-		
+
 			<linearGradient id="SVGID_12_" gradientUnits="userSpaceOnUse" x1="-200.8525" y1="220.2979" x2="-200.8525" y2="217.543" gradientTransform="matrix(2.8125 0 0 -2.8125 594.9707 636.666)">
 			<stop  offset="0" style="stop-color:#F58879"/>
 			<stop  offset="0.1194" style="stop-color:#F69079"/>
 			<stop  offset="0.7128" style="stop-color:#FCB877"/>
 			<stop  offset="1" style="stop-color:#FEC874"/>
 		</linearGradient>
-		<polygon clip-path="url(#SVGID_11_)" fill="url(#SVGID_12_)" points="28.669,17.08 24.761,20.955 28.669,24.83 35.381,20.955 		
+		<polygon clip-path="url(#SVGID_11_)" fill="url(#SVGID_12_)" points="28.669,17.08 24.761,20.955 28.669,24.83 35.381,20.955
 			"/>
 	</g>
 </g>

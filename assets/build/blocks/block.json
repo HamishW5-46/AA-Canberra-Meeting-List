@@ -19,7 +19,7 @@
 		"onlineBadgeColor": {"type": "string", "default": "#0a58ca"},
 		"onlineBackgroundImage": {
 			"type": "string",
-			"default": "../img/online-image.jpeg"
+			"default": ""
 		},
 		"textColor": {"type": "string", "default": "#212529"}
 	},

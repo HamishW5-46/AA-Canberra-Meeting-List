@@ -8,7 +8,7 @@
  * Version: 3.19.12-aacanberra.1
  * Requires PHP: 5.6
  * Author: Hamish Wright
- * Author URI: https://github.com/HamishW5-46/aa-canberra-meeting-list
+ * Author URI: https://github.com/HamishW5-46
  * Text Domain: aa-canberra-meeting-list
  */
 
@@ -30,7 +30,8 @@ define('TSML_ALLOWED_HTML', [
 define('TSML_GROUP_CONTACT_COUNT', 3);
 define('TSML_MEETING_GUIDE_APP_NOTIFY', 'appsupport@aa.org');
 define('TSML_MEETINGS_PERMISSION', 'edit_posts');
-define('TSML_PATH', plugin_dir_path(__FILE__));
+define('TSML_PATH', WPMU_PLUGIN_DIR . '/act-district-cso/Meeting-List');
+define('TSML_URL', WPMU_PLUGIN_URL . '/act-district-cso/Meeting-List');
 define('TSML_SETTINGS_PERMISSION', 'manage_options');
 define('TSML_VERSION', '3.19.12');
 if (!defined('AA_CANBERRA_TSML_UI_FEEDBACK_PUBLIC_ORIGIN')) {

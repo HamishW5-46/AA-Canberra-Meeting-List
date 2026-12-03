@@ -1,9 +1,5 @@
 <?php
-/*
-Don't make changes to this file! You'll need to reapply them every time you update the plugin.
-To customize your site, please follow the instructions in our FAQ:
-👉 https://wordpress.org/plugins/12-step-meeting-list/#faq-header
-*/
+
 add_filter('cron_schedules', function ($schedules) {
     $schedules['ten_minutes'] = [
         'interval' => 10 * 60,
@@ -1484,5 +1480,14 @@ function tsml_load_config()
     $tsml_types_in_use = tsml_get_option_array('tsml_types_in_use');
     if (!is_array($tsml_types_in_use)) {
         $tsml_types_in_use = [];
+    }
+}
+
+// WP-CLI may load plugin files from a non-global scope.
+// Ensure all TSML configuration variables defined in this file
+// are exported into PHP's global scope.
+foreach (get_defined_vars() as $name => $value) {
+    if (strpos($name, 'tsml_') === 0) {
+        $GLOBALS[$name] = $value;
     }
 }

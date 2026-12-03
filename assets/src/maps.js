@@ -17,10 +17,10 @@ function createMap(scrollwheel, locations, searchLocation) {
 	// init map
 	if (!tsmlmap) {
 		tsmlmap = L.map('map');
-		L.tileLayer('https://{s}s.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+		L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 			maxZoom: 19,
 			attribution:
-				'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+				'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 		}).addTo(tsmlmap);
 	}
 
