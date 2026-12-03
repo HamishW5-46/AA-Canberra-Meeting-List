@@ -407,6 +407,9 @@
       display: table-cell;
       padding: ${Gc/2}px !important;
       position: static !important;
+      &.tsml-time {
+        max-width: none;
+      }
       &.tsml-time,
       &.tsml-distance {
         padding-left: ${Gc}px !important;
@@ -450,6 +453,10 @@
     @media ${qc} {
       display: table-row;
       padding: 0;
+      &,
+      &:has(td.tsml-distance) {
+        min-height: 0;
+      }
     }
   }
 
@@ -478,6 +485,14 @@
     }
     .tsml-timezone {
       text-transform: uppercase;
+    }
+    @media ${qc} {
+      flex-direction: row;
+      gap: 8px;
+      span {
+        white-space: nowrap;
+        overflow-wrap: normal;
+      }
     }
   }
 `,bd=ho`
